@@ -1,5 +1,6 @@
 import './styles.css';
 import { version } from '../package.json';
+import { renderReleaseChart } from './chart';
 import buildRecords from '../public/builds.json';
 
 // Config
@@ -95,6 +96,9 @@ if (savedTheme)
 {
     applyTheme(savedTheme);
 }
+
+// Release chart
+renderReleaseChart(getElement("chart"), getElement("chartSummary"), builds);
 
 // Build table
 getElement("buildCount").textContent = `${builds.length} builds tracked`;
