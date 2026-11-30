@@ -162,3 +162,112 @@ export function renderReleaseChart(container: HTMLElement, summary: HTMLElement,
 
     container.replaceChildren(svg, tip);
 }
+
+// Weekday heatmap: rows Monday-Sunday, columns weeks, colour = builds that day.
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_MS = 86_400_000;
+
+function utcDay(date: string): number
+{
+    return Date.parse(`${date}T00:00:00Z`);
+}
+
+function weekdayIndex(ms: number): number
+{
+    return (new Date(ms).getUTCDay() + 6) % 7; // Monday = 0
+}
+
+export function renderWeekdayChart(container: HTMLElement, summary: HTMLElement, builds: Dated[]): void
+{
+    const byDay = new Map<number, Dated[]>();
+    for (const b of builds)
+    {
+        const t = utcDay(b.date);
+        byDay.set(t, [...(byDay.get(t) ?? []), b]);
+    }
+
+    const weekdayCounts = DAYS.map(() => 0);
+    for (const [t, list] of byDay)
+    {
+        weekdayCounts[weekdayIndex(t)] += list.length;
+    }
+    const topDay = weekdayCounts.indexOf(Math.max(...weekdayCounts));
+    summary.textContent = `most builds land on ${DAYS[topDay]} (${weekdayCounts[topDay]} of ${builds.length})`;
+
+    const days = [...byDay.keys()].sort((a, b) => a - b);
+    const start = days[0] - weekdayIndex(days[0]) * DAY_MS; // Monday of the first week
+    const weeks = Math.floor((days[days.length - 1] - start) / (7 * DAY_MS)) + 1;
+    const maxPerDay = Math.max(...[...byDay.values()].map(l => l.length));
+
+    const left = 36;
+    const top = 20;
+    const gap = 2;
+    const cell = (W - left - 8 - gap * (weeks - 1)) / weeks;
+    const height = top + 7 * (cell + gap) + 4;
+    const cx = (w: number) => left + w * (cell + gap);
+    const cy = (d: number) => top + d * (cell + gap);
+
+    const svg = el("svg", {viewBox: `0 0 ${W} ${height}`, role: "img", class: "chart-svg"});
+    svg.appendChild(el("title", {}, "Builds released by weekday over time"));
+
+    DAYS.forEach((d, i) =>
+    {
+        if (i % 2 === 0)
+        {
+            svg.appendChild(el("text", {x: left - 8, y: cy(i) + cell - 1, "text-anchor": "end", class: "chart-axis"}, d));
+        }
+    });
+
+    let lastMonth = -1;
+    let labelEnd = 0;
+    for (let w = 0; w < weeks; w++)
+    {
+        const d = new Date(start + w * 7 * DAY_MS);
+        const month = d.getUTCMonth();
+        if (month !== lastMonth)
+        {
+            lastMonth = month;
+            const label = month === 0 || w === 0 ? `${MONTHS[month]} ${d.getUTCFullYear()}` : MONTHS[month];
+            if (cx(w) >= labelEnd)
+            {
+                svg.appendChild(el("text", {x: cx(w), y: 12, class: "chart-axis"}, label));
+                labelEnd = cx(w) + label.length * 7 + 6; // ~7px per monospace char
+            }
+        }
+    }
+
+    const tip = document.createElement("div");
+    tip.className = "chart-tip";
+    tip.hidden = true;
+
+    for (let w = 0; w < weeks; w++)
+    {
+        for (let d = 0; d < 7; d++)
+        {
+            const t = start + (w * 7 + d) * DAY_MS;
+            if (t > days[days.length - 1])
+            {
+                continue;
+            }
+            const list = byDay.get(t) ?? [];
+            const level = list.length === 0 ? 0 : Math.max(1, Math.ceil((list.length / maxPerDay) * 4));
+            const rect = el("rect", {x: cx(w), y: cy(d), width: cell, height: cell, rx: 2, class: `heat heat--${level}`});
+            rect.addEventListener("pointerenter", () =>
+            {
+                const date = new Date(t);
+                const when = `${DAYS[d]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+                const what = list.length
+                    ? `${list.length} build${list.length > 1 ? "s" : ""}<br>${list.map(b => b.version).join(", ")}`
+                    : "no builds";
+                tip.innerHTML = `<strong>${when}</strong><br>${what}`;
+                tip.hidden = false;
+                tip.style.left = `${((cx(w) + cell / 2) / W) * 100}%`;
+                tip.style.top = `${(cy(d) / height) * 100}%`;
+            });
+            rect.addEventListener("pointerleave", () => { tip.hidden = true; });
+            svg.appendChild(rect);
+        }
+    }
+
+    container.replaceChildren(svg, tip);
+}

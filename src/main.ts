@@ -1,6 +1,6 @@
 import './styles.css';
 import { version } from '../package.json';
-import { renderReleaseChart } from './chart';
+import { renderReleaseChart, renderWeekdayChart } from './chart';
 import buildRecords from '../public/builds.json';
 
 // Config
@@ -99,6 +99,7 @@ if (savedTheme)
 
 // Release chart
 renderReleaseChart(getElement("chart"), getElement("chartSummary"), builds);
+renderWeekdayChart(getElement("weekdayChart"), getElement("weekdaySummary"), builds);
 
 // Build table
 getElement("buildCount").textContent = `${builds.length} builds tracked`;

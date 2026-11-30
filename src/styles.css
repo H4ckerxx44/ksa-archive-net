@@ -470,3 +470,11 @@ footer {
     z-index: 2;
 }
 .chart-tip strong { color: var(--text-strong); }
+
+/* Weekday heatmap */
+.heat { fill: var(--surface2); }
+.heat--1 { fill: var(--accent2); opacity: 0.35; }
+.heat--2 { fill: var(--accent2); opacity: 0.55; }
+.heat--3 { fill: var(--accent2); opacity: 0.8; }
+.heat--4 { fill: var(--accent2); }
+.heat:hover { stroke: var(--text-strong); stroke-width: 1; }
