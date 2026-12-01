@@ -435,3 +435,46 @@ footer {
     letter-spacing: 0.08em;
     margin-top: 4px;
 }
+/* Release chart */
+.chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 20px 12px;
+    margin-bottom: 32px;
+}
+
+
+.chart-body { position: relative; }
+.chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.chart-grid { stroke: var(--border); stroke-width: 1; }
+.chart-axis { fill: var(--muted); font-size: 11px; font-family: 'Space Mono', monospace; }
+.chart-axis--year { fill: var(--text); font-weight: 700; }
+
+.chart-bar { fill: var(--accent2); opacity: 0.7; transition: opacity 0.15s; }
+.chart-bar.is-active { opacity: 1; }
+
+.chart-tip {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 8px));
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 2;
+}
+.chart-tip strong { color: var(--text-strong); }
+
+/* Weekday heatmap */
+.heat { fill: var(--surface2); }
+.heat--1 { fill: var(--accent2); opacity: 0.35; }
+.heat--2 { fill: var(--accent2); opacity: 0.55; }
+.heat--3 { fill: var(--accent2); opacity: 0.8; }
+.heat--4 { fill: var(--accent2); }
+.heat:hover { stroke: var(--text-strong); stroke-width: 1; }
