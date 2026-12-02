@@ -23,7 +23,8 @@ function groupByMonth(builds: Dated[]): Month[]
     // Fill gaps so quiet months still show on the axis.
     const keys = [...counts.keys()].sort();
     const [sy, sm] = keys[0].split("-").map(Number);
-    const [ey, em] = keys[keys.length - 1].split("-").map(Number);
+    // Run to the current month, not just the last build, so quiet stretches show.
+    const [ey, em] = [keys[keys.length - 1], new Date().toISOString().slice(0, 7)].sort().pop()!.split("-").map(Number);
     const months: Month[] = [];
     for (let y = sy, m = sm; y < ey || (y === ey && m <= em); m === 12 ? (y++, m = 1) : m++)
     {
@@ -196,7 +197,9 @@ export function renderWeekdayChart(container: HTMLElement, summary: HTMLElement,
 
     const days = [...byDay.keys()].sort((a, b) => a - b);
     const start = days[0] - weekdayIndex(days[0]) * DAY_MS; // Monday of the first week
-    const weeks = Math.floor((days[days.length - 1] - start) / (7 * DAY_MS)) + 1;
+    const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+    const end = Math.max(days[days.length - 1], today); // keep going past the last build
+    const weeks = Math.floor((end - start) / (7 * DAY_MS)) + 1;
     const maxPerDay = Math.max(...[...byDay.values()].map(l => l.length));
 
     const left = 36;
@@ -245,7 +248,7 @@ export function renderWeekdayChart(container: HTMLElement, summary: HTMLElement,
         for (let d = 0; d < 7; d++)
         {
             const t = start + (w * 7 + d) * DAY_MS;
-            if (t > days[days.length - 1])
+            if (t > end)
             {
                 continue;
             }
