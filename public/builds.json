@@ -1076,7 +1076,7 @@
     "date": "2026-11-17",
     "winFile": "setup_ksa_v2026.11.16.5901.exe",
     "linuxFile": "ksa_linux_v2026.11.16.5901.tar.gz",
-    "comment": "Introduced KFS mechanic."
+    "comment": "Introduced Kitten Flight System (kFS) mechanic."
   },
   {
     "version": 5949,
@@ -1089,6 +1089,6 @@
     "date": "2026-12-11",
     "winFile": "setup_ksa_v2026.12.7.6067.exe",
     "linuxFile": "ksa_linux_v2026.12.7.6067.tar.gz",
-    "comment": "Introduced COMMS mechanic."
+    "comment": "Introduced Signal-based probe control (COMMS) mechanic."
   }
 ]
