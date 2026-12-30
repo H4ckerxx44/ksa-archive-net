@@ -1090,5 +1090,11 @@
     "winFile": "setup_ksa_v2026.12.7.6067.exe",
     "linuxFile": "ksa_linux_v2026.12.7.6067.tar.gz",
     "comment": "Introduced Signal-based probe control (COMMS) mechanic."
+  },
+  {
+  "version": 6121,
+  "date": "2026-12-24",
+  "winFile": "setup_ksa_v2026.12.16.6121.exe",
+  "linuxFile": "ksa_linux_v2026.12.16.6121.tar.gz"
   }
 ]
